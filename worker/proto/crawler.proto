@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package crawler;
+
+option go_package = "github.com/crawler/proto;crawler";
+
+enum TaskStatus {
+  TASK_PENDING = 0;
+  TASK_RUNNING = 1;
+  TASK_COMPLETED = 2;
+  TASK_FAILED = 3;
+}
+
+enum TaskPhase {
+  PHASE_QUEUING = 0;
+  PHASE_DOWNLOADING = 1;
+  PHASE_PARSING = 2;
+  PHASE_WRITING = 3;
+  PHASE_COMPLETED = 4;
+}
+
+enum NodeStatus {
+  NODE_ONLINE = 0;
+  NODE_OFFLINE = 1;
+  NODE_BUSY = 2;
+  NODE_DISABLED = 3;
+}
+
+message Task {
+  string id = 1;
+  string url = 2;
+  int32 priority = 3;
+  int32 max_retries = 4;
+  int32 retry_count = 5;
+  TaskStatus status = 6;
+  int64 created_at = 7;
+  int64 scheduled_at = 8;
+  int64 completed_at = 9;
+  string assigned_worker_id = 10;
+  TaskPhase phase = 11;
+}
+
+message TaskResult {
+  string task_id = 1;
+  string url = 2;
+  bool success = 3;
+  int32 http_status = 4;
+  string content = 5;
+  string error_message = 6;
+  int64 latency_ms = 7;
+  int64 completed_at = 8;
+  string worker_id = 9;
+  map<string, string> extracted_data = 10;
+  TaskPhase phase = 11;
+}
+
+message NodeInfo {
+  string id = 1;
+  string hostname = 2;
+  string ip = 3;
+  int32 cpu_cores = 4;
+  int64 memory_total = 5;
+  int64 memory_used = 6;
+  int32 active_tasks = 7;
+  int32 max_concurrent_tasks = 8;
+  NodeStatus status = 9;
+  int64 last_heartbeat = 10;
+  int64 started_at = 11;
+  int64 tasks_completed = 12;
+  int64 tasks_failed = 13;
+  int32 consecutive_failures = 14;
+}
+
+message HeartbeatRequest {
+  NodeInfo node = 1;
+}
+
+message HeartbeatResponse {
+  bool accepted = 1;
+  int64 server_time = 2;
+  string message = 3;
+}
+
+message FetchTaskRequest {
+  string worker_id = 1;
+  int32 max_tasks = 2;
+}
+
+message FetchTaskResponse {
+  repeated Task tasks = 1;
+  bool has_more = 2;
+}
+
+message SubmitResultRequest {
+  TaskResult result = 1;
+}
+
+message SubmitResultResponse {
+  bool accepted = 1;
+  string message = 2;
+}
+
+message UpdateTaskPhaseRequest {
+  string task_id = 1;
+  string worker_id = 2;
+  TaskPhase phase = 3;
+}
+
+message UpdateTaskPhaseResponse {
+  bool accepted = 1;
+  string message = 2;
+}
+
+service CrawlerService {
+  rpc Heartbeat(stream HeartbeatRequest) returns (stream HeartbeatResponse);
+  rpc FetchTask(FetchTaskRequest) returns (FetchTaskResponse);
+  rpc SubmitResult(SubmitResultRequest) returns (SubmitResultResponse);
+  rpc UpdateTaskPhase(UpdateTaskPhaseRequest) returns (UpdateTaskPhaseResponse);
+}

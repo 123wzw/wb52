@@ -1,0 +1,26 @@
+server:
+  grpc_port: 50051
+  http_port: 8080
+
+database:
+  host: 127.0.0.1
+  port: 3306
+  user: root
+  password: root123
+  dbname: crawler
+
+redis:
+  host: 127.0.0.1
+  port: 6379
+  password: ""
+  db: 0
+
+scheduler:
+  heartbeat_timeout: 30
+  task_timeout: 300
+  max_retries: 3
+  scan_interval: 5
+
+alert:
+  failure_threshold: 3
+  webhook_url: ""

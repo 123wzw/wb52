@@ -1,0 +1,18 @@
+worker:
+  id: ""
+  max_concurrent_tasks: 10
+  heartbeat_interval: 10
+  fetch_interval: 5
+  task_batch_size: 5
+
+master:
+  host: 127.0.0.1
+  port: 50051
+
+crawler:
+  timeout: 30
+  user_agent: "CrawlerWorker/1.0"
+  max_depth: 3
+  allowed_domains: []
+  follow_links: false
+  extract_patterns: []
